@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Basic Chatbot</title>
+  <style>
+    body{
+      background-color: #f3f4f6;
+      color: #0f172a;
+      margin: 20px;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .chatbox{
+      width: 360px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 12px;
+    }
+
+    h1{
+      font-size: 18px;
+      margin: 8px 0;
+      text-align: center;
+    }
+
+    #messages{
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      padding: 8px;
+      text-align: left;
+      margin-bottom: 8px;
+      background-color: #fafafa;
+    }
+
+    .msg{
+      margin: 6px 0;
+      padding: 8px;
+      border-radius: 6px;
+      display: inline-block;
+      max-width: 85%;
+      font-size: 14px;
+    }
+
+    .user{ background-color: #60a5fa; color: #06233a; text-align: right; }
+    .bot{ background-color: #e6eef8; color: #0f172a; }
+
+    .controls{
+      display:flex;
+      gap:8px;
+    }
+
+    input[type="text"]{
+      flex:1;
+      padding:8px;
+      font-size:14px;
+    }
+
+    button{
+      padding:8px 12px;
+      font-size:14px;
+      cursor:pointer;
+    }
+
+    .hint{ font-size:12px; color:#6b7280; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="chatbox" role="application">
+    <h1>Basic Chatbot</h1>
+    <div id="messages" aria-live="polite"></div>
+
+    <div class="controls">
+      <input id="input" type="text" placeholder="Type a message..." />
+      <button id="send">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+
+    function appendMessage(text, className){
+      const div = document.createElement('div');
+      div.className = 'msg ' + className;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function botReply(userText){
+      const text = userText.trim().toLowerCase();
+
+      if(!text) return "Please type something.";
+      if(text === 'hi' || text === 'hello' || text === 'salam' || text === 'hey') return 'Hello! How can I help you today?';
+      if(text.includes('help')) return 'I can answer simple things: say "time", "date", ask "how are you", say "about", or give me a math expression (e.g. 2+2).';
+      if(text === 'time') return 'Current time: ' + new Date().toLocaleTimeString();
+      if(text === 'date') return 'Today: ' + new Date().toLocaleDateString();
+      if(text.includes('how are you')) return "I am a simple bot — ready to help!";
+      if(text.includes('about')) return 'I am a basic chatbot made to show simple replies and UI.';
+      if(text.includes('weather')) return 'I do not call weather APIs here — try the weather app you made earlier.';
+
+    
+      try {
+    
+        if(/^[0-9+\-*/(). ]+$/.test(userText)){
+          const result = eval(userText);
+          return "Answer: " + result;
+        }
+      } catch(e){
+        return "I could not solve that math expression.";
+      }
+
+      return "Sorry, I did not understand. Please try again.";
+    }
+
+    function send(){
+      const text = inputEl.value;
+      if(!text) return;
+      appendMessage(text, 'user');
+      inputEl.value = '';
+      setTimeout(()=>{
+        const reply = botReply(text);
+        appendMessage(reply, 'bot');
+      }, 400);
+    }
+
+    sendBtn.addEventListener('click', send);
+    inputEl.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') send(); });
+
+    appendMessage('Assalamualaikum! I am a simple chatbot.', 'bot');
+  </script>
+</body>
+</html>
